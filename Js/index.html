@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Todo App</title>
+  </head>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css"
+    integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <style>
+    body {
+      height: 80vh;
+      padding: 0;
+      margin: 0;
+      box-sizing: border-box;
+      background: #dcdce3;
+    }
+    h1 {
+      text-align: center;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: rgb(10, 7, 41);
+      margin: 0;
+    }
+
+    #main {
+      width: 30%;
+      margin: 10% auto;
+      padding: 20px 30px;
+      box-shadow: 2px 2px 10px 2px rgba(0, 0, 0, 0.1);
+      background: #fdfdfd;
+      border-radius: 10px;
+    }
+
+    input {
+      border: 1px solid #02051b;
+      border-radius: 3px;
+      padding: 8px 30px 8px 8px;
+    }
+
+    button {
+      padding: 5px 7px;
+      width: 10%;
+      border: none;
+      color: white;
+      background: #0c1837;
+      border-radius: 3px;
+    }
+
+    button:hover {
+      opacity: 0.6;
+      cursor: pointer;
+    }
+
+    .btnDel {
+      background: #a60e0e;
+    }
+
+    .main {
+      padding: 30px 0;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .main_input {
+      position: relative;
+      width: 100%;
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .main_output {
+      padding: 10px 20px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .todoList {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: rgb(10, 7, 41);
+    }
+
+    .active {
+      background-color: #f0f2ee;
+    }
+
+    #delInput {
+      position: absolute;
+      top: 22%;
+      right: 53%;
+    }
+
+    #delInput:hover {
+      opacity: 0.5;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1000px) {
+      #main {
+        width: 60%;
+      }
+      .main_input {
+        width: 100%;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px 12px;
+      }
+      button {
+        height: 70px;
+        width: 100%;
+      }
+
+      input {
+        height: 70px;
+      }
+
+      #delInput {
+        top: 18%;
+        right: 9%;
+      }
+    }
+
+    @media (min-width: 1000px) and (max-width: 1150px) {
+      #delInput {
+        top: 18%;
+        right: 38%;
+      }
+    }
+  </style>
+  <body>
+    <div id="main">
+      <h1>Todo App</h1>
+      <main class="main">
+        <div class="main_input">
+          <input
+            placeholder="Type your task here..."
+            id="inputBox"
+            type="text"
+          />
+          <span id="delInput"><i class="fa-solid fa-xmark delInput"></i></span>
+          <button id="btnAdd"><i class="fa-solid fa-plus"></i></button>
+        </div>
+        <!-- <div class="main_output">
+                    <span class="todoList">Clean house</span>
+                    <button class="btnDel"><i class="fa-solid fa-trash"></i></button>
+            </div> -->
+      </main>
+    </div>
+    <script>
+      const inputE = document.getElementById("inputBox");
+      const btnAddE = document.querySelector("#btnAdd");
+      const btnDelInput = document.querySelector("#delInput");
+      const mainE = document.querySelector(".main");
+
+      let currentEdittingSpan = null;
+
+      // Xóa input khi nhấn nút x
+      btnDelInput.addEventListener("click", () => {
+        inputE.value = "";
+      });
+
+      // Cho phép nhấn Enter để thêm/sửa task
+      inputE.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          btnAddE.click();
+        }
+      });
+
+      btnAddE.addEventListener("click", () => {
+        const valInput = inputE.value.trim();
+        if (valInput === "") {
+          alert("Please type your task into the box!");
+          return;
+        }
+
+        // Nếu đang chỉnh sửa
+        if (currentEdittingSpan) {
+          currentEdittingSpan.textContent = valInput;
+          currentEdittingSpan = null;
+          inputE.value = "";
+          btnAddE.innerHTML = '<i class="fa-solid fa-plus"></i>';
+          removeAllActive();
+          return;
+        }
+
+        // Tạo phần tử mới
+        const main_output = document.createElement("div");
+        const todoList = document.createElement("span");
+        const btnDel = document.createElement("button");
+
+        main_output.className = "main_output";
+        todoList.className = "todoList";
+        btnDel.className = "btnDel";
+
+        btnDel.innerHTML = '<i class="fa-solid fa-trash"></i>';
+        todoList.textContent = valInput;
+
+        main_output.appendChild(todoList);
+        main_output.appendChild(btnDel);
+        mainE.appendChild(main_output);
+
+        // Xóa task
+        btnDel.onclick = function () {
+          if (main_output.classList.contains("active")) {
+            currentEdittingSpan = null;
+            inputE.value = "";
+            btnAddE.innerHTML = '<i class="fa-solid fa-plus"></i>';
+          }
+          main_output.remove();
+        };
+
+        // Chọn task để sửa
+        main_output.addEventListener("click", () => {
+          removeAllActive();
+          main_output.classList.add("active");
+          inputE.value = todoList.textContent;
+          btnAddE.innerHTML = '<i class="fa-solid fa-pen-to-square"></i>';
+          currentEdittingSpan = todoList;
+        });
+
+        inputE.value = "";
+      });
+
+      // Hàm xoá class 'active' khỏi tất cả task
+      function removeAllActive() {
+        document.querySelectorAll(".main_output").forEach((el) => {
+          el.classList.remove("active");
+        });
+      }
+    </script>
+  </body>
+</html>
